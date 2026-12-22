@@ -221,6 +221,20 @@ a.card:hover { transform: translateY(-3px); border-color: rgba(148, 217, 0, 0.55
 .art-title b { font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
 .art-title span { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime); }
 
+/* Writing page: compact rows so more articles fit on screen */
+.article-list { display: grid; gap: 12px; }
+.article-list .card { flex-direction: row; align-items: center; border-radius: 16px; }
+.article-list .card-art { flex: 0 0 132px; align-self: stretch; aspect-ratio: auto; min-height: 96px; }
+.article-list .card-art img { position: absolute; inset: 0; }
+.article-list .art-title { padding: 10px; justify-content: center; }
+.article-list .art-title b { font-size: 0.95rem; letter-spacing: -0.01em; line-height: 1.1; }
+.article-list .art-title span { display: none; }
+.article-list .card-body { padding: 14px 18px; gap: 6px; min-width: 0; }
+.article-list .card-meta { justify-content: flex-start; font-size: 0.68rem; }
+.article-list h3 { font-size: 1.02rem; line-height: 1.3; }
+.article-list p, .article-list .go { display: none; }
+@media (max-width: 560px) { .article-list .card-art { flex-basis: 84px; } .article-list .card-body { padding: 12px 14px; } .article-list h3 { font-size: 0.95rem; } }
+
 .project .card-art { aspect-ratio: 16 / 10; display: grid; place-items: center; }
 .cc-stack { position: relative; width: min(62%, 280px); aspect-ratio: 1.6; }
 .cc { position: absolute; inset: 0; border-radius: 16px; border: 1px solid var(--line-strong); }
