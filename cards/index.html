@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus to paycheck card plan</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="A short quiz for students starting a full-time job that builds a five-year credit card timeline, showing which card to get, when to add one and which to stop using. Olive and cream page with a printable plan.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One olive-grove theme: paper, deep olive ink, thin rules, a timeline down the left */
+:root{--paper:#f4f1e4;--shade:#e7e8d2;--ink:#282d17;--olive:#4f5b2a;--soft:#5c6140;--rule:#c5c4a8;--clay:#9a4a22;--serif:"Libre Caslon Text",Georgia,serif;--sans:"Source Sans 3",Verdana,sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+main{max-width:660px;margin:0 auto;padding:0 20px 56px}
+header{border-bottom:3px solid var(--olive);padding:22px 0 14px}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.25;text-wrap:balance}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:23px;margin:26px 0 12px}h3{font-size:19px;margin:0 0 4px}p{margin:6px 0}
+.muted{color:var(--soft);font-size:15px}.count{color:var(--soft);font-size:14px;margin-top:18px}
+label.opt{display:flex;gap:10px;align-items:baseline;padding:11px 8px;border-bottom:1px solid var(--rule);cursor:pointer}label.opt:first-of-type{border-top:1px solid var(--rule)}label.opt:has(input:checked){background:var(--shade)}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--rule)}
+input[type=number],input[type=month],input[type=search]{font:inherit;color:var(--ink);background:#fbfaf3;border:1px solid var(--rule);border-radius:2px;padding:8px}
+input[type=number],input[type=month]{width:170px;flex:none}input[type=search]{width:100%;margin-bottom:8px}input{accent-color:var(--olive)}
+button{font:600 16px var(--sans);padding:10px 20px;border:1px solid var(--olive);border-radius:3px;background:none;color:var(--olive);cursor:pointer}
+button.go{background:var(--olive);color:var(--paper)}button:disabled{opacity:.4;cursor:default}.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}.list{max-height:300px;overflow:auto;margin-top:4px}
+ol{list-style:none;margin:0;padding:0}li.step{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;border-top:1px solid var(--rule);padding:16px 8px}
+li.step.here{background:var(--shade)}.date{font-weight:700;color:var(--olive);font-size:15px}.here .date{color:var(--clay)}.date span{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.stop{border-left:3px solid var(--clay);padding-left:10px;margin-top:10px;font-size:15px}
+details{margin-top:8px;font-size:15px}summary{cursor:pointer;color:var(--olive);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}td{padding:4px 0;border-bottom:1px dotted var(--rule);vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+footer{margin-top:30px;border-top:1px solid var(--rule);padding-top:12px}
+@media(max-width:460px){li.step{grid-template-columns:1fr;gap:4px}.date span{display:inline;margin-left:8px}label.row{flex-wrap:wrap}}
+@media print{body{background:#fff;font-size:11px;line-height:1.35}h2{font-size:15px;margin:8px 0}h3{font-size:13px}p{margin:2px 0}.muted,.stop,.date,.date span{font-size:10px}main{padding:0}footer{margin-top:8px}.stop{margin-top:4px}.nav,.noprint,details{display:none}li.step{break-inside:avoid;padding:5px 4px;grid-template-columns:70px minmax(0,1fr)}li.step.here{background:none}header{padding-top:0}h1{font-size:22px}}
+</style></head><body><main>
+<header><p class="muted noprint"><a href="../projects.html" style="color:inherit">Back to Harrison's site</a></p><h1>From campus to paycheck</h1><p class="muted">A five-year credit card plan for students with a full-time job on the way. Your answers stay in this browser.</p></header>
+<div id="app"></div>
+<footer class="muted"><p>Educational project, not financial advice. Approval is never guaranteed. Card terms change, so check the issuer's page before applying. Terms last checked <span id="checked"></span>.</p></footer>
+</main>
+<script>
+// Rates in percent: [groceries,dining,gas,flights,hotels,online,streaming,everything else]
+const CHECKED="December 22, 2026";
+function C(id,name,fee,r,o){return Object.assign({id,name,fee,r,min:700,src:"issuer",rec:true,caps:{},note:""},o||{});}
+const flat=v=>[v,v,v,v,v,v,v,v];
+const CARDS=[
+// --- starter / student / secured ---
+C("savorS","Capital One Savor Student",0,[3,3,1,1,1,1,3,1],{min:0,kind:"student",nofx:1}),
+C("qsS","Capital One Quicksilver Student",0,flat(1.5),{min:0,kind:"student",nofx:1}),
+C("discS","Discover it Student Cash Back",0,flat(1),{min:0,kind:"student",nofx:1,note:"Also earns 5% in rotating categories you activate; not counted here."}),
+C("discSC","Discover it Student Chrome",0,[1,2,2,1,1,1,1,1],{min:0,kind:"student",nofx:1,shared:4000}),
+C("bofaS","BofA Customized Cash for Students",0,[2,1,1,1,1,1,1,1],{min:0,kind:"student",pick:{cats:[1,2,3,4,5,6],rate:3},shared:10000,note:"First-year 6% offer not counted."}),
+C("bofaUS","BofA Unlimited Cash for Students",0,flat(1.5),{min:0,kind:"student",note:"Pays 2% the first year; 1.5% used here."}),
+C("rise","Chase Freedom Rise",0,flat(1.5),{min:0,kind:"starter"}),
+C("plat","Capital One Platinum",0,flat(0),{min:0,kind:"starter",nofx:1,note:"No rewards. Its job is building credit."}),
+C("qsSec","Capital One Quicksilver Secured",0,flat(1.5),{min:0,kind:"secured",nofx:1,note:"Needs a refundable deposit of at least $200."}),
+C("platSec","Capital One Platinum Secured",0,flat(0),{min:0,kind:"secured",nofx:1,note:"Needs a refundable deposit."}),
+C("discSec","Discover it Secured",0,flat(1),{min:0,kind:"secured",nofx:1,note:"Needs a refundable deposit. Bonus categories not counted."}),
+C("bofaSec","BofA Customized Cash Secured",0,flat(1),{min:0,kind:"secured",note:"Needs a refundable deposit. Bonus categories not counted."}),
+C("goSec","U.S. Bank Altitude Go Secured",0,[2,4,2,1,1,1,2,1],{min:0,kind:"secured",caps:{1:8000},note:"Deposit of $300 to $5,000."}),
+C("cashSec","U.S. Bank Cash+ Secured",0,[2,1,1,1,1,1,5,1],{min:0,kind:"secured",caps:{6:8000},note:"Deposit of $300 to $5,000. Assumes you pick streaming as a 5% category."}),
+// --- fair credit ---
+C("qs1","Capital One QuicksilverOne",39,flat(1.5),{min:620,nofx:1}),
+C("savor1","Capital One SavorOne (fair credit)",39,[3,3,1,1,1,1,3,1],{min:620,nofx:1}),
+// --- everyday ---
+C("cfu","Chase Freedom Unlimited",0,[1.5,3,1.5,1.5,1.5,1.5,1.5,1.5]),
+C("cff","Chase Freedom Flex",0,[1,3,1,1,1,1,1,1],{nofx:1,note:"Rotating 5% categories are extra and not counted."}),
+C("savor","Capital One Savor",0,[3,3,1,1,1,1,3,1],{nofx:1,note:"Grocery rate excludes Walmart and Target."}),
+C("qs","Capital One Quicksilver",0,flat(1.5),{nofx:1}),
+C("venture","Capital One Venture",95,flat(2),{nofx:1}),
+C("dc","Citi Double Cash",0,flat(2)),
+C("strata","Citi Strata",0,[3,2,3,1,1,1,3,1],{note:"Assumes streaming is your chosen category."}),
+C("chrome","Discover it Chrome",0,[1,2,2,1,1,1,1,1],{nofx:1,shared:4000}),
+C("discIt","Discover it Cash Back",0,flat(1),{nofx:1,note:"Rotating 5% categories not counted."}),
+C("bce","Amex Blue Cash Everyday",0,[3,1,3,1,1,3,1,1],{min:670,caps:{0:6000,2:6000,5:6000}}),
+C("bcp","Amex Blue Cash Preferred",95,[6,1,3,1,1,1,6,1],{caps:{0:6000},note:"$0 fee the first year; $95 used here."}),
+C("gold","Amex Gold",325,[4,4,1,3,1,1,1,1],{min:740,nofx:1,caps:{0:25000,1:50000},note:"Statement credits not counted."}),
+C("csp","Chase Sapphire Preferred",95,[1,3,3,2,2,1,3,1],{min:740,nofx:1,note:"3% grocery is online only and gas is select brands. Hotel credit not counted."}),
+C("bofaC","BofA Customized Cash Rewards",0,[2,1,1,1,1,1,1,1],{pick:{cats:[1,2,3,4,5,6],rate:3},shared:10000,note:"First-year 6% offer not counted."}),
+C("go","U.S. Bank Altitude Go",0,[2,4,2,1,1,1,2,1],{min:670,caps:{1:8000}}),
+C("conn","U.S. Bank Altitude Connect",0,[2,2,4,4,4,1,2,1],{caps:{2:4000},rec:false,src:"partial",note:"Not recommended yet: U.S. Bank pages disagree on the annual fee."}),
+C("wfac","Wells Fargo Active Cash",0,flat(2)),
+C("wfa","Wells Fargo Autograph",0,[1,3,3,3,3,1,3,1],{src:"partial",note:"Gas rate checked on review sites only."}),
+C("wfaj","Wells Fargo Autograph Journey",95,[1,3,1,4,5,1,1,1],{min:740,note:"Airline credit not counted."}),
+];
+// Held-only cards: basic rates NOT rechecked. Used only to judge whether another card adds anything.
+function H(name,fee,r,o){return C("h_"+name.replace(/\W+/g,"").toLowerCase(),name,fee,r,Object.assign({rec:false,src:"unchecked"},o||{}));}
+const T=(g,d,ga,f,h,o,s,e)=>[g,d,ga,f,h,o,s,e];
+CARDS.push(
+H("Citi Custom Cash (closed to new applicants)",0,flat(1),{pick:{cats:[0,1,2,6],rate:5},shared:6000}),
+H("Chase Sapphire Reserve",795,T(1,3,1,4,4,1,1,1)),H("Amex Platinum",895,T(1,1,1,5,1,1,1,1)),H("Amex Green",150,T(1,3,1,3,3,1,1,1)),
+H("Capital One Venture X",395,flat(2)),H("Capital One VentureOne",0,flat(1.25)),H("Citi Strata Premier",95,T(3,3,3,3,3,1,1,1)),H("Citi Strata Elite",595,T(1,3,1,1,1,1,1,1)),
+H("Bank of America Unlimited Cash Rewards",0,flat(1.5)),H("Bank of America Travel Rewards",0,flat(1.5)),H("Bank of America Travel Rewards for Students",0,flat(1.5)),H("Bank of America Premium Rewards",95,T(1.5,2,1.5,2,2,1.5,1.5,1.5)),
+H("BankAmericard",0,flat(0)),H("Prime Visa (Amazon)",0,T(1,2,2,1,1,3,1,1)),H("Amazon Visa (no Prime)",0,T(1,2,2,1,1,2,1,1)),H("Apple Card",0,flat(1.5)),H("PayPal Cashback Mastercard",0,flat(1.5)),H("PayPal Cashback World",0,flat(1.5)),
+H("Costco Anywhere Visa",0,T(1,3,4,3,3,1,1,1)),H("Sam's Club Mastercard",50,T(1,3,5,3,3,1,1,1)),H("Fidelity Rewards Visa",0,flat(2)),H("SoFi Credit Card",0,flat(2)),H("U.S. Bank Cash+",0,T(2,1,1,1,1,1,5,1)),H("U.S. Bank Shopper Cash Rewards",95,flat(1.5)),
+H("U.S. Bank Visa Platinum",0,flat(0)),H("PNC Cash Rewards",0,T(2,3,4,1,1,1,1,1)),H("PNC Cash Unlimited",0,flat(2)),H("TD Cash",0,T(2,3,1,1,1,1,1,1)),H("TD Double Up",0,flat(2)),H("Truist Enjoy Cash",0,flat(1.5)),
+H("Fifth Third 1.67% Cash Back",0,flat(1.67)),H("Huntington Voice",0,flat(1)),H("Regions Cash Rewards",0,flat(1.5)),H("KeyBank Latitude",0,flat(1)),H("Navy Federal cashRewards",0,flat(1.5)),H("Navy Federal More Rewards",0,T(3,3,3,1,1,1,1,1)),
+H("Navy Federal GO Rewards",0,T(1,3,2,1,1,1,1,1)),H("PenFed Platinum Rewards",0,T(3,1,5,1,1,1,1,1)),H("PenFed Power Cash",0,flat(1.5)),H("USAA Preferred Cash Rewards",0,flat(1.5)),H("USAA Cashback Rewards Plus",0,T(2,1,5,1,1,1,1,1)),H("Alliant Cashback Visa",0,flat(1.5)),
+H("Lake Michigan CU card",0,flat(1)),H("Other credit union card",0,flat(1)),H("Synchrony Premier World Mastercard",0,flat(2)),H("Barclays AAdvantage Aviator Red",99,flat(1)),H("JetBlue Card",0,flat(1)),H("JetBlue Plus",99,flat(1)),
+H("Citi AAdvantage MileUp",0,flat(1)),H("Citi AAdvantage Platinum Select",99,flat(1)),H("Citi AAdvantage Executive",595,flat(1)),H("United Gateway",0,flat(1)),H("United Explorer",150,flat(1)),H("United Quest",350,flat(1)),
+H("Delta SkyMiles Blue",0,flat(1)),H("Delta SkyMiles Gold",150,flat(1)),H("Delta SkyMiles Platinum",350,flat(1)),H("Southwest Rapid Rewards Plus",99,flat(1)),H("Southwest Rapid Rewards Premier",149,flat(1)),H("Southwest Rapid Rewards Priority",229,flat(1)),
+H("Alaska Airlines Visa",95,flat(1)),H("Frontier Airlines Mastercard",0,flat(1)),H("Spirit Free Spirit Mastercard",0,flat(1)),H("Marriott Bonvoy Bold",0,flat(1)),H("Marriott Bonvoy Boundless",95,flat(1)),H("Marriott Bonvoy Bevy",250,flat(1)),
+H("Hilton Honors Amex",0,flat(1)),H("Hilton Honors Surpass",150,flat(1)),H("World of Hyatt",95,flat(1)),H("IHG One Rewards Traveler",0,flat(1)),H("IHG One Rewards Premier",99,flat(1)),H("Wyndham Rewards Earner",0,flat(1)),
+H("Bilt card",0,flat(1)),H("Robinhood Gold Card",0,flat(3),{}),H("Verizon Visa",0,flat(1)),H("T-Mobile Visa",0,flat(2)),H("Target Circle Card",0,flat(0)),H("Walmart rewards card",0,flat(1)),
+H("Kroger rewards card",0,flat(1)),H("Gap / Old Navy card",0,flat(0)),H("Best Buy card",0,flat(0)),H("Macy's card",0,flat(0)),H("Kohl's card",0,flat(0)),H("Nordstrom card",0,flat(0)),
+H("Lowe's or Home Depot card",0,flat(0)),H("Gas station store card",0,flat(0)),H("Chase Freedom (original)",0,flat(1)),H("Chase Slate",0,flat(0)),H("Citi Simplicity",0,flat(0)),H("Wells Fargo Reflect",0,flat(0)),
+H("Amex EveryDay",0,flat(1)),H("Credit One card",39,flat(1)),H("OpenSky Secured",35,flat(0)),H("Chime Credit Builder",0,flat(0)),H("Self Visa",25,flat(0)),H("Petal card",0,flat(1)),
+H("Another card not listed",0,flat(1))
+);
+
+const CATS=["groceries","dining","gas","flights","hotels","online shopping","streaming","everything else"];
+// Exact allocation of spending to a set of cards (min-cost flow).
+function allocate(cards,spend,opt){
+  opt=opt||{};const minSpend=opt.minSpend||0, fee=opt.fee||(c=>c.fee);
+  const variants=cards.reduce((acc,c)=>{const ks=c.pick?c.pick.cats:[null];const out=[];
+    for(const a of acc)for(const k of ks){const r=c.r.slice();if(k!==null)r[k]=Math.max(r[k],c.pick.rate);out.push(a.concat([r]));}return out;},[[]]);
+  let best=null;
+  for(const rates of variants){const res=flow(cards,rates,spend,minSpend);if(res&&(!best||res.gross>best.gross))best=res;}
+  if(!best)return null;
+  best.fees=cards.reduce((s,c)=>s+fee(c),0);best.net=best.gross-best.fees;return best;
+}
+function flow(cards,rates,spend,minSpend){
+  const E=[],G=[];let n=0;const node=()=>{G.push([]);return n++;};
+  const add=(u,v,cap,cost,tag)=>{const a={v,cap,cost,flow:0,tag},b={v:u,cap:0,cost:-cost,flow:0};a.rev=b;b.rev=a;G[u].push(a);G[v].push(b);E.push(a);};
+  const S=node(),T=node(),cat=spend.map(()=>node());
+  spend.forEach((s,k)=>add(S,cat[k],s,0));
+  cards.forEach((c,i)=>{const r=rates[i],base=r[7],bonus=node(),card=node();
+    add(bonus,card,c.shared!=null?c.shared:1e12,0);
+    r.forEach((v,k)=>{if(k<7&&v>base){add(cat[k],bonus,c.caps[k]!=null?c.caps[k]:1e12,-v/100,[i,k,v]);add(cat[k],card,1e12,-base/100,[i,k,base]);}
+      else add(cat[k],card,1e12,-v/100,[i,k,v]);});
+    if(minSpend)add(card,T,minSpend,-1000,"min");
+    add(card,T,1e12,0);});
+  for(;;){const d=Array(n).fill(Infinity),p=Array(n),inq=[];d[S]=0;const q=[S];
+    while(q.length){const u=q.shift();inq[u]=false;for(const e of G[u])if(e.cap-e.flow>1e-7&&d[u]+e.cost<d[e.v]-1e-10){d[e.v]=d[u]+e.cost;p[e.v]=e;if(!inq[e.v]){inq[e.v]=true;q.push(e.v);}}}
+    if(d[T]===Infinity)break;
+    let f=Infinity;for(let v=T;v!==S;v=p[v].rev.v)f=Math.min(f,p[v].cap-p[v].flow);
+    for(let v=T;v!==S;v=p[v].rev.v){p[v].flow+=f;p[v].rev.flow-=f;}}
+  if(minSpend&&E.some(e=>e.tag==="min"&&e.flow<minSpend-0.01))return null;
+  let gross=0;const rows=[];
+  for(const e of E)if(Array.isArray(e.tag)&&e.flow>0.005){const [i,k,v]=e.tag;gross+=e.flow*v/100;rows.push({card:cards[i],k,amt:e.flow,rate:v});}
+  return {gross,rows};
+}
+// ---------- recommendation rules ----------
+const SCORE={none:0,low:620,fair:680,good:720,great:760,unsure:680};
+const THRESHOLD=30; // smallest yearly gain worth another card
+function eligible(c,a,score){
+  if(!c.rec||a.held.includes(c.id))return false;
+  if(c.kind==="student"&&!a.student)return false;
+  if(score<c.min)return false;
+  if(a.nofee&&c.fee>0)return false;
+  if(a.abroad&&!c.nofx)return false;
+  if(c.id==="csp"&&a.held.includes("h_chasesapphirereserve"))return false;
+  if(c.id==="venture"&&a.held.includes("h_capitaloneventurex"))return false;
+  if((c.id==="bce"&&a.held.includes("bcp"))||(c.id==="bcp"&&a.held.includes("bce")))return false;
+  return true;
+}
+function value(cards,spend){return cards.length?allocate(cards,spend):{net:0,gross:0,fees:0,rows:[]};}
+function bestAdd(held,pool,spend){
+  const now=value(held,spend);let best=null;
+  for(const c of pool){const v=value(held.concat([c]),spend);const gain=v.net-now.net;
+    const tie=best&&Math.abs(gain-best.gain)<0.01;
+    if(!best||gain>best.gain+0.01||(tie&&rank(c)<rank(best.card)))best={card:c,gain,result:v};}
+  return best;
+}
+function rank(c){return (c.fee?10:0)+(c.kind==="secured"?5:0)+(c.src!=="issuer"?1:0);}
+// Months are counted as year*12+month (0-11)
+const ym=(y,m)=>y*12+m;
+function spendOf(a){return [a.groceries*12,a.dining*12,a.gas*12,a.flights,a.hotels,a.online*12,a.streaming*12,a.other*12];}
+// Rough starting budget from salary. These shares are assumptions the person can edit.
+function guessBudget(salary){const take=salary*0.75,m=p=>Math.round(take*p/12/10)*10,y=p=>Math.round(take*p/50)*50;
+  return {groceries:m(.07),dining:m(.05),gas:m(.02),online:m(.05),streaming:m(.006),other:m(.08),flights:y(.02),hotels:y(.01)};}
+function retire(held,plan,spend){
+  if(!held.length)return [];
+  const all=value(plan,spend),used=new Set(all.rows.map(r=>r.card.id)),out=[];
+  for(const c of held){
+    const without=value(plan.filter(x=>x!==c),spend);
+    const check=c.src==="unchecked"?" We haven't rechecked this card's rates, so confirm them first.":"";
+    if(c.fee>0&&all.net<=without.net+0.01)out.push({card:c,fee:true,text:`Its $${c.fee} fee isn't paying for itself in rewards. Before the next fee, ask for a no-fee version or close it. If you use its credits or perks, weigh those first, since we don't count them.${check}`});
+    else if(!used.has(c.id)&&c.id!=="h_anothercardnotlisted")out.push({card:c,text:(c.kind==="secured"?"Stop spending on it. Ask the issuer to upgrade it and return your deposit.":"Stop using it for everyday spending. It has no fee, so keep it open and put it away. A small charge now and then keeps it active.")+check});
+  }
+  return out;
+}
+function similar(held,pool,spend,pick){
+  const now=value(held,spend).net;
+  return pool.filter(c=>c!==pick).map(c=>({card:c,gain:value(held.concat([c]),spend).net-now}))
+    .filter(x=>x.gain>0).sort((x,y)=>y.gain-x.gain||rank(x.card)-rank(y.card)).slice(0,3);
+}
+function plan(a,now){
+  // a.start and now are month counts
+  const spend=spendOf(a),held=a.held.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean),score=SCORE[a.score];
+  const start=Math.max(a.start,now),end=now+60,steps=[];
+  const add=(when,title,text,o)=>{steps.push(Object.assign({when,title,text},o||{}));};
+  if(a.age<18)return {spend,held,steps:[{when:now,title:"Wait until you're 18",text:"You can't open a card in your own name yet. A parent can add you as an authorized user, which may help you build history."}]};
+  let first=now,waitWhy="";
+  const beginner=score<670&&!held.some(c=>c.min>=670);
+  const wait=(m,why)=>{if(m>first){first=m;waitWhy=why;}};
+  if(a.payfull==="no")wait(now+6,"Pay off the balance and make every payment on time. Interest costs far more than rewards earn.");
+  if(!a.income)wait(start+1,(a.payfull==="no"?"Pay off any balance in full. ":"")+(a.age<21?"Under 21, issuers generally need your own income. ":"Issuers ask for income you can use to pay the bill. ")+"Apply once your first paycheck arrives. Until then, a parent can add you as an authorized user.");
+  if(held.length&&a.recent)wait(now+6,"You opened a card recently. Keep paying in full before you apply again.");
+  if(held.length&&beginner&&a.oldest<12)wait(now+(12-a.oldest),"With limited history, a year of on-time payments will do more than a second card today.");
+ const wantFirst=a.max>held.length;
+  if(first>now)add(now,held.length?"Keep what you have for now":"Don't apply yet",waitWhy,{retire:[]});
+  const whenFirst=Math.min(first,end);
+  const me=Object.assign({},a,{student:a.student&&a.income&&whenFirst<start});
+  let cards=held.slice(),pick=null;
+  if(wantFirst){
+    let pool=CARDS.filter(c=>eligible(c,me,score));
+    if(beginner){const u=pool.filter(c=>c.kind!=="secured");if(u.length)pool=u;}
+    const best=pool.length?bestAdd(held,pool,spend):null;
+    if(best&&(!held.length||best.gain>=THRESHOLD)){pick=best;pick.similar=similar(held,pool,spend,best.card);cards=held.concat([best.card]);}
+  }
+  if(pick)add(whenFirst,(held.length?"Add ":"Get ")+pick.card.name,held.length?"It adds the most on top of your current cards.":(beginner?"It is open to people with little or no history. Pay the full balance every month.":"It earns the most as a single card on your budget."),{pick,plan:cards,retire:retire(held,cards,spend)});
+  else add(whenFirst,held.length?"You don't need another card":"No card fits these answers",held.length?(wantFirst?`Nothing adds at least $${THRESHOLD} a year on your budget. Use each card where it earns most.`:"You already have as many cards as you want to manage."):"Try allowing an annual fee, or check back once your situation changes.",{plan:cards,retire:retire(held,cards,spend)});
+  if(start>now)add(start,"Start your full-time job","Update your budget with what you really spend, and tell your card companies your new income."+(a.student&&pick&&pick.card.kind==="student"?" Your student card can stay open after you graduate.":""));
+  const second=Math.max(start,whenFirst)+12;
+  let extra=null;
+  if(pick&&second<=end&&cards.length<a.max){
+    const later=Object.assign({},a,{student:false,held:cards.map(c=>c.id)});
+    const sc=Math.max(score,700);
+    const pool=CARDS.filter(c=>eligible(c,later,sc)&&!c.kind&&!cards.some(h=>h.name.replace(" Student","")===c.name));
+    const best=pool.length?bestAdd(cards,pool,spend):null;
+    if(best&&best.gain>=THRESHOLD){extra=best;extra.similar=similar(cards,pool,spend,best.card);const next=cards.concat([best.card]);
+      const before=retire(held,cards,spend).map(r=>r.card.id);
+      const also=retire(cards,next,spend).filter(r=>!before.includes(r.card.id));
+      add(second,"Add "+best.card.name,`After 12 months of paying in full, and once your score is about ${Math.max(700,best.card.min)} or higher.`,{pick:best,plan:next,retire:also});cards=next;}
+  }
+  if(pick&&!extra&&second<=end)add(second,"Stay where you are",`No second card adds at least $${THRESHOLD} a year within your limit. That is a fine place to stop.`);
+  const last=steps[steps.length-1].when;
+  for(let w=start+24;w<=end;w+=12)if(w>last)add(w,"Yearly check","Retake this quiz. Drop any fee that isn't paying off, and keep your oldest no-fee card open.",{yearly:true});
+  steps.sort((x,y)=>x.when-y.when);
+  return {spend,held,steps,cards};
+}
+
+const A={age:"",student:null,start:"",salary:"",income:null,score:null,held:[],oldest:"",recent:null,payfull:null,groceries:"",dining:"",gas:"",online:"",streaming:"",other:"",flights:"",hotels:"",nofee:null,abroad:null,max:null};
+const yn=(k,q)=>({k,q,opts:[[true,"Yes"],[false,"No"]]});
+const nowM=()=>{const d=new Date();return ym(d.getFullYear(),d.getMonth());};
+const toM=s=>{const m=/^(\d{4})-(\d{1,2})$/.exec(s);return m&&+m[2]>=1&&+m[2]<=12?ym(+m[1],+m[2]-1):null;};
+const STEPS=[
+ {q:"How old are you?",nums:[["age","Age"]],ok:()=>A.age>=16&&A.age<100},
+ yn("student","Are you a student right now?"),
+ {q:"When do you expect to start working full time?",month:true,ok:()=>{const m=toM(A.start);return m!==null&&m>=nowM()&&m<=nowM()+48;}},
+ {q:"What salary do you expect?",hint:"Optional. It only helps guess your budget, and you can skip it.",nums:[["salary","Yearly salary, before tax"]],ok:()=>true},
+ yn("income","Do you have income of your own right now (job, internship, stipend)?"),
+ {k:"score",q:"What is your credit score?",opts:[["none","No credit history yet"],["low","Below 670"],["fair","670 to 699"],["good","700 to 739"],["great","740 or higher"],["unsure","I have history but don't know my score"]]},
+ {q:"Which cards do you have now?",held:true},
+ {q:"About your current cards",when:()=>A.held.length,nums:[["oldest","Months you've had your oldest card"]],yn:["recent","Opened any card in the last 6 months?"],ok:()=>A.oldest!==""&&A.recent!==null},
+ {k:"payfull",q:"Do you pay every card balance in full, on time?",opts:[["yes","Yes, or I don't have a card yet"],["no","No, I carry a balance or have missed a payment"]]},
+ {q:"Once you're working, what will you spend each month?",hint:"Only count what you could put on a card.",guess:true,nums:[["groceries","Groceries"],["dining","Dining out and delivery"],["gas","Gas"],["online","Online shopping"],["streaming","Streaming"],["other","Everything else"]],ok:()=>["groceries","dining","gas","online","streaming","other"].some(k=>+A[k]>0)},
+ {q:"And each year on travel?",nums:[["flights","Flights"],["hotels","Hotels"]],ok:()=>true},
+ yn("abroad","Will you spend time outside the U.S. this year?"),
+ {k:"nofee",q:"Would you pay an annual fee if the math works?",opts:[[false,"Yes, if it pays for itself"],[true,"No annual fees"]]},
+ {k:"max",q:"How many cards are you willing to manage?",opts:[[1,"One"],[2,"Two"],[3,"Three"],[4,"Four or more"]]}
+];
+let i=0,done=false,P=null;
+const app=document.getElementById("app"),$=s=>app.querySelector(s);
+const list=()=>STEPS.filter(s=>!s.when||s.when());
+const money=v=>(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:0});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const label=m=>MON[m%12].slice(0,3)+" "+Math.floor(m/12);
+function render(){
+ if(done)return renderPlan();
+ const L=list(),s=L[i];
+ let h=`<p class="count">Question ${i+1} of ${L.length}</p><h2>${s.q}</h2>`+(s.hint?`<p class="muted">${s.hint}</p>`:"");
+ if(s.opts)h+=s.opts.map((o,n)=>`<label class="opt"><input type="radio" name="o" value="${n}" ${A[s.k]===o[0]?"checked":""}><span>${o[1]}</span></label>`).join("");
+ if(s.month)h+=`<label class="row" for="start">Start month<input type="month" id="start" value="${esc(A.start)}" placeholder="2027-06"></label><p class="muted">Already working? Pick this month.</p>`;
+ if(s.guess&&+A.salary>0)h+=`<p><button id="guess">Fill a rough guess from my salary</button></p><p class="muted">It's only a starting point. Change anything that looks off.</p>`;
+ if(s.nums)h+=s.nums.map(([k,l])=>`<label class="row" for="f-${k}">${l}<input id="f-${k}" type="number" min="0" inputmode="numeric" data-k="${k}" value="${A[k]}" placeholder="0"></label>`).join("");
+ if(s.yn)h+=`<p>${s.yn[1]}</p>`+[[true,"Yes"],[false,"No"]].map(([v,l])=>`<label class="opt"><input type="radio" name="yn" value="${v}" ${A[s.yn[0]]===v?"checked":""}><span>${l}</span></label>`).join("");
+ if(s.held)h+=`<p class="muted">Search and tick each one. Leave blank if none.</p><input type="search" id="q" placeholder="Search cards" aria-label="Search cards"><div class="list">`+CARDS.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<label class="opt" data-n="${esc(c.name.toLowerCase())}"><input type="checkbox" value="${c.id}" ${A.held.includes(c.id)?"checked":""}><span>${esc(c.name)}</span></label>`).join("")+`</div><p class="muted" id="count"></p>`;
+ h+=`<div class="nav"><button id="back" ${i?"":'style="visibility:hidden"'}>Back</button><button class="go" id="next">${i===L.length-1?"Show my timeline":"Next"}</button></div>`;
+ app.innerHTML=h;
+ const check=()=>{$("#next").disabled=!(s.held||(s.ok?s.ok():A[s.k]!==null));};
+ app.querySelectorAll("input[name=o]").forEach(e=>e.onchange=()=>{A[s.k]=s.opts[e.value][0];check();});
+ app.querySelectorAll("input[name=yn]").forEach(e=>e.onchange=()=>{A[s.yn[0]]=e.value==="true";check();});
+ app.querySelectorAll("input[data-k]").forEach(e=>e.oninput=()=>{A[e.dataset.k]=e.value===""?"":Math.max(0,+e.value);check();});
+ if($("#start"))$("#start").oninput=e=>{A.start=e.target.value;check();};
+ if($("#guess"))$("#guess").onclick=()=>{Object.assign(A,guessBudget(+A.salary));render();};
+ const count=()=>{if($("#count"))$("#count").textContent=A.held.length+" selected";};
+ app.querySelectorAll("input[type=checkbox]").forEach(e=>e.onchange=()=>{A.held=e.checked?A.held.concat(e.value):A.held.filter(x=>x!==e.value);count();});
+ if($("#q"))$("#q").oninput=e=>app.querySelectorAll("label[data-n]").forEach(l=>l.style.display=l.dataset.n.includes(e.target.value.toLowerCase())?"":"none");
+ count();check();
+ $("#back").onclick=()=>{i--;render();};
+ $("#next").onclick=()=>{if(i<list().length-1)i++;else done=true;render();window.scrollTo(0,0);};
+}
+function answers(){
+ const a=Object.assign({},A),n=k=>+A[k]||0;
+ for(const k of ["age","oldest","groceries","dining","gas","online","streaming","other","flights","hotels"])a[k]=n(k);
+ if(!A.held.length){a.recent=false;a.oldest=0;}
+ a.start=toM(A.start);return a;
+}
+const SRC={issuer:"Rates checked on the issuer's site",partial:"Only partly checked on the issuer's site"};
+function table(res){
+ const by={};for(const r of res.rows)(by[r.card.name]=by[r.card.name]||[]).push(r);
+ return Object.entries(by).map(([n,rows])=>`<p><b>Use ${esc(n)} for</b></p><table>`+rows.sort((x,y)=>x.k-y.k).map(r=>`<tr><td>${CATS[r.k]}: ${money(r.amt)} a year at ${r.rate}%</td><td>${money(r.amt*r.rate/100)}</td></tr>`).join("")+`</table>`).join("")+`<table><tr><td>Annual fees</td><td>${money(-res.fees)}</td></tr><tr><td><b>What you keep a year</b></td><td><b>${money(res.net)}</b></td></tr></table>`;
+}
+function stepHTML(s,n){
+ let h=`<li class="step${n===0?" here":""}"><div class="date">${label(s.when)}<span>${n===0?"You are here":""}</span></div><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>`;
+ if(s.pick){const c=s.pick.card;
+  h+=`<p class="muted">Annual fee ${money(c.fee)}. ${SRC[c.src]||""}. ${esc(c.note)}</p>`;
+  if(s.pick.similar.length)h+=`<p class="muted"><b>Similar options:</b> `+s.pick.similar.map(x=>`${esc(x.card.name)} (${money(x.gain)} a year${x.card.fee?" after its fee":""})`).join(", ")+`. Your pick: ${money(s.pick.gain)}.</p>`;
+  h+=`<details><summary>See the math</summary>${table(s.pick.result)}</details>`;}
+ for(const r of s.retire||[])h+=`<div class="stop"><b>${r.fee?"Rethink":"Put away"}: ${esc(r.card.name)}.</b> ${esc(r.text)}</div>`;
+ return h+`</div></li>`;
+}
+function ics(steps){
+ const d=(y,m,day)=>y+String(m+1).padStart(2,"0")+String(day).padStart(2,"0"),t=new Date();
+ const clean=s=>s.replace(/\\/g,"\\\\").replace(/[,;]/g,"\\$&").replace(/\n/g,"\\n");
+ const ev=steps.map((s,n)=>{const y=Math.floor(s.when/12),m=s.when%12,day=s.when<=nowM()?t.getDate():1,end=new Date(y,m,day+1);
+  return ["BEGIN:VEVENT",`UID:cardplan-${s.when}-${n}@harrisonvanderground.com`,`DTSTAMP:${d(t.getFullYear(),t.getMonth(),t.getDate())}T000000Z`,`DTSTART;VALUE=DATE:${d(y,m,day)}`,`DTEND;VALUE=DATE:${d(end.getFullYear(),end.getMonth(),end.getDate())}`,`SUMMARY:${clean("Card plan: "+s.title)}`,`DESCRIPTION:${clean(s.text)}`,"END:VEVENT"].join("\r\n");});
+ return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//cardplan//EN",...ev,"END:VCALENDAR"].join("\r\n");
+}
+function renderPlan(){
+ const a=answers();P=plan(a,nowM());
+ const framed=window.self!==window.top;
+ app.innerHTML=`<h2>Your timeline, ${label(nowM())} to ${label(nowM()+60)}</h2><ol>${P.steps.map(stepHTML).join("")}</ol>
+ <div class="nav"><button id="edit">Change an answer</button><span><button id="pdf" class="go" ${framed?"disabled":""}>Save as PDF</button> <button id="cal" ${framed?"disabled":""}>Add to calendar</button></span></div>
+ ${framed?'<p class="muted noprint">Saving and calendar files are blocked in this preview. They work on a regular web page.</p>':""}
+ <p class="muted">Later dates are check-ins, since offers will change. Figures count each point as 1 cent, use your working budget, and leave out welcome bonuses, statement credits and rotating categories. If a car loan or mortgage is coming up, hold off on new cards until it is done.</p>`;
+ $("#edit").onclick=()=>{done=false;i=0;render();};
+ $("#pdf").onclick=()=>window.print();
+ $("#cal").onclick=()=>{const u=URL.createObjectURL(new Blob([ics(P.steps)],{type:"text/calendar"})),x=document.createElement("a");x.href=u;x.download="card-plan.ics";x.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+}
+document.getElementById("checked").textContent=CHECKED;
+const boot=d=>{if(d&&d.A){Object.assign(A,d.A);i=d.i||0;done=!!d.done;}render();};
+window.claude?.hot?.snapshot(()=>({A,i,done}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script></body></html>
