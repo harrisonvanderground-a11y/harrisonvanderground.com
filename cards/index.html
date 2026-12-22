@@ -297,23 +297,15 @@ function stepHTML(s,n){
  for(const r of s.retire||[])h+=`<div class="stop"><b>${r.fee?"Rethink":"Put away"}: ${esc(r.card.name)}.</b> ${esc(r.text)}</div>`;
  return h+`</div></li>`;
 }
-function ics(steps){
- const d=(y,m,day)=>y+String(m+1).padStart(2,"0")+String(day).padStart(2,"0"),t=new Date();
- const clean=s=>s.replace(/\\/g,"\\\\").replace(/[,;]/g,"\\$&").replace(/\n/g,"\\n");
- const ev=steps.map((s,n)=>{const y=Math.floor(s.when/12),m=s.when%12,day=s.when<=nowM()?t.getDate():1,end=new Date(y,m,day+1);
-  return ["BEGIN:VEVENT",`UID:cardplan-${s.when}-${n}@harrisonvanderground.com`,`DTSTAMP:${d(t.getFullYear(),t.getMonth(),t.getDate())}T000000Z`,`DTSTART;VALUE=DATE:${d(y,m,day)}`,`DTEND;VALUE=DATE:${d(end.getFullYear(),end.getMonth(),end.getDate())}`,`SUMMARY:${clean("Card plan: "+s.title)}`,`DESCRIPTION:${clean(s.text)}`,"END:VEVENT"].join("\r\n");});
- return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//cardplan//EN",...ev,"END:VCALENDAR"].join("\r\n");
-}
 function renderPlan(){
  const a=answers();P=plan(a,nowM());
  const framed=window.self!==window.top;
  app.innerHTML=`<h2>Your timeline, ${label(nowM())} to ${label(nowM()+60)}</h2><ol>${P.steps.map(stepHTML).join("")}</ol>
- <div class="nav"><button id="edit">Change an answer</button><span><button id="pdf" class="go" ${framed?"disabled":""}>Save as PDF</button> <button id="cal" ${framed?"disabled":""}>Add to calendar</button></span></div>
- ${framed?'<p class="muted noprint">Saving and calendar files are blocked in this preview. They work on a regular web page.</p>':""}
+ <div class="nav"><button id="edit">Change an answer</button><span><button id="pdf" class="go" ${framed?"disabled":""}>Save as PDF</button></span></div>
+ ${framed?'<p class="muted noprint">Saving a PDF is blocked in this preview. It works on a regular web page.</p>':""}
  <p class="muted">Later dates are check-ins, since offers will change. Figures count each point as 1 cent, use your working budget, and leave out welcome bonuses, statement credits and rotating categories. If a car loan or mortgage is coming up, hold off on new cards until it is done.</p>`;
  $("#edit").onclick=()=>{done=false;i=0;render();};
  $("#pdf").onclick=()=>window.print();
- $("#cal").onclick=()=>{const u=URL.createObjectURL(new Blob([ics(P.steps)],{type:"text/calendar"})),x=document.createElement("a");x.href=u;x.download="card-plan.ics";x.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 }
 document.getElementById("checked").textContent=CHECKED;
 const boot=d=>{if(d&&d.A){Object.assign(A,d.A);i=d.i||0;done=!!d.done;}render();};
